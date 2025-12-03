@@ -10,8 +10,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-import static com.combostrap.test.PortAssigment.MAX_PORT_NUMBER;
-import static com.combostrap.test.PortAssigment.MIN_PORT_NUMBER;
+import static com.combostrap.test.PortAvailability.MAX_PORT_NUMBER;
+import static com.combostrap.test.PortAvailability.MIN_PORT_NUMBER;
 
 
 /**
@@ -28,7 +28,7 @@ import static com.combostrap.test.PortAssigment.MIN_PORT_NUMBER;
  * that will have most of this default value.
  */
 @SuppressWarnings("unused")
-public class TestContainerWrapper {
+public class SingletonTestContainer {
 
   private final GenericContainer<?> container;
   private final String image;
@@ -44,14 +44,14 @@ public class TestContainerWrapper {
    * such as the WaitingFor conditions against logs to check if the container has started.
    */
   @SuppressWarnings("unused")
-  public TestContainerWrapper(String name, GenericContainer<?> container) {
+  public SingletonTestContainer(String name, GenericContainer<?> container) {
     this.container = container;
     this.name = name;
     this.image = container.getDockerImageName();
     this.dockerContainerCommand = DockerContainer.createConf(image).setContainerName(name);
   }
 
-  public TestContainerWrapper(String containerName, String dockerImageName) {
+  public SingletonTestContainer(String containerName, String dockerImageName) {
     this(containerName, new GenericContainer<>(dockerImageName));
   }
 
@@ -59,7 +59,7 @@ public class TestContainerWrapper {
   /**
    * Start the container if it's not detected already running (by port)
    */
-  public TestContainerWrapper startContainer() {
+  public SingletonTestContainer startContainer() {
 
     /**
      * Container port check
@@ -86,7 +86,7 @@ public class TestContainerWrapper {
      */
     boolean startContainer = true;
     if (hostPort != null) {
-      if (!PortAssigment.portAvailable(hostPort)) {
+      if (!PortAvailability.portAvailable(hostPort)) {
         startContainer = false;
         System.out.println("The port " + hostPort + " is already busy, the container will not start.");
       } else {
@@ -126,13 +126,13 @@ public class TestContainerWrapper {
   }
 
 
-  public TestContainerWrapper withEnv(String key, String value) {
+  public SingletonTestContainer withEnv(String key, String value) {
     this.container.withEnv(key, value);
     this.dockerContainerCommand.setEnv(key, value);
     return this;
   }
 
-  public TestContainerWrapper withEnvs(Map<String, String> envs) {
+  public SingletonTestContainer withEnvs(Map<String, String> envs) {
     for (Map.Entry<String, String> entry : envs.entrySet()) {
       withEnv(entry.getKey(), entry.getValue());
     }
@@ -143,14 +143,14 @@ public class TestContainerWrapper {
    * @param containerPort - the container port
    *                      When the container starts, it will try to bind it to this port or use another one
    */
-  public TestContainerWrapper withPort(Integer containerPort) {
+  public SingletonTestContainer withPort(Integer containerPort) {
     this.containerPort = containerPort;
     this.container.addExposedPort(containerPort);
     this.dockerContainerCommand.setPortBonding(containerPort, containerPort);
     return this;
   }
 
-  public TestContainerWrapper withPort(Integer hostPort, Integer containerPort) {
+  public SingletonTestContainer withPort(Integer hostPort, Integer containerPort) {
     this.hostPort = hostPort;
     this.containerPort = containerPort;
     container.setPortBindings(List.of(hostPort + ":" + containerPort));
@@ -188,7 +188,7 @@ public class TestContainerWrapper {
    * @param containerPath - the container path
    * @param hostPath      - the host path
    */
-  public TestContainerWrapper withBindMount(Path hostPath, String containerPath) {
+  public SingletonTestContainer withBindMount(Path hostPath, String containerPath) {
     if (!Files.exists(hostPath)) {
       throw new RuntimeException("The host path (" + hostPath + ") does not exists");
     }

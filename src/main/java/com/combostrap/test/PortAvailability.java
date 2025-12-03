@@ -5,7 +5,7 @@ import java.net.DatagramSocket;
 import java.net.ServerSocket;
 import java.util.Random;
 
-public class PortAssigment {
+public class PortAvailability {
 
     /**
      * The minimum server currentMinPort number. Set at 1100 to avoid returning privileged

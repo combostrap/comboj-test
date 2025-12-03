@@ -8,7 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-public class TestContainerWrapperTest {
+public class TestContainerWrapperSingletonTest {
 
     @Test
     public void databaseCommandTest() {
@@ -16,7 +16,7 @@ public class TestContainerWrapperTest {
             // 100Mb
             return;
         }
-        TestContainerWrapper sqlServer = new TestContainerWrapper("sqlserver", "postgres:17-alpine")
+        SingletonTestContainer sqlServer = new SingletonTestContainer("sqlserver", "postgres:17-alpine")
                 .withEnv("ACCEPT_EULA", "Y")
                 .withEnv("SA_PASSWORD", "TheSecret1!")
                 .withPort(1433);
@@ -27,7 +27,7 @@ public class TestContainerWrapperTest {
     public void httpPrivilegedPortTest() throws IOException {
         Path path = Paths.get("target", "httpBinWorkdir");
         Files.createDirectories(path);
-        TestContainerWrapper httpBin = new TestContainerWrapper("httpbin", "kennethreitz/httpbin:latest")
+        SingletonTestContainer httpBin = new SingletonTestContainer("httpbin", "kennethreitz/httpbin:latest")
                 .withBindMount(path, "/workdir")
                 .withPort(80);
         System.out.println(httpBin.createDockerCommand());
@@ -35,7 +35,7 @@ public class TestContainerWrapperTest {
                 .startContainer()
                 .stop();
 
-        httpBin = new TestContainerWrapper("httpbin", "kennethreitz/httpbin:latest")
+        httpBin = new SingletonTestContainer("httpbin", "kennethreitz/httpbin:latest")
                 .withBindMount(path, "/workdir")
                 .withPort(8081, 80);
         System.out.println(httpBin.createDockerCommand());
